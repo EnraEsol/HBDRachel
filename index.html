@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ulang Tahun Rachel - Potong Gambar Teman</title>
+    <meta name="description" content="Game ulang tahun seru untuk Rachel! Potong gambar teman dan kalahkan bos.">
+    <style>
+        /* ————————————————————————————————————— GLOBAL STYLE ————————————————————————————————————— */
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+
+        body{
+            background:linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d);
+            min-height:100vh;display:flex;flex-direction:column;
+            align-items:center;justify-content:center;color:white;
+            padding:20px;overflow:auto;
+        }
+
+        .container{
+            width:100%;
+            max-width:1000px;
+            text-align:center;
+            background: rgba(255,255,255,0.1);
+            border-radius:15px;
+            padding:20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        .screen{
+            display:none;
+            flex-direction:column;
+            align-items:center;
+            justify-content:flex-start;
+            width:100%;
+            min-height:auto;
+            padding:20px 0;
+            position: relative;
+            z-index: 10;
+        }
+        .active{display:flex;}
+
+        h1{font-size:2.5rem;margin-bottom:20px;text-shadow:2px 2px 4px rgba(0,0,0,0.5);}
+        h2{font-size:1.8rem;margin-bottom:15px;}
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+        }
+
+        button{
+            background:linear-gradient(to bottom,#ff8a00,#ff2070);
+            border:none;border-radius:50px;color:white;
+            padding:12px 30px;font-size:1.1rem;font-weight:bold;
+            margin:10px;cursor:pointer;transition:0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        button:hover{transform:translateY(-3px);box-shadow: 0 6px 20px rgba(0,0,0,0.3);}
+        button:active{transform:translateY(1px);box-shadow: 0 2px 10px rgba(0,0,0,0.2);}
+
+        .game-info{
+            display:flex;justify-content:space-between;
+            width:100%;max-width:900px;padding:10px 20px;
+            margin-bottom:10px;font-weight:bold;
+            background:rgba(0,0,0,0.3);
+            border-radius:10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+        }
+
+        .game-info div {
+            margin: 5px;
+        }
+
+        canvas{
+            background: rgba(0,0,0,0.5);
+            border-radius:10px;
+            margin:20px 0;display:block;
+            border: 2px solid rgba(255,255,255,0.2);
+            max-width: 100%;
+        }
+
+        /* Boss health */
+        .boss-health{
+            width:100%;max-width:900px;height:28px;background:#333;
+            border-radius:15px;margin:10px 0;overflow:hidden;
+        }
+        .boss-health-bar{
+            height:100%;background:linear-gradient(to right,#ff0000,#ff8a00);
+            width:100%;transition:width 0.3s;
+        }
+
+        .game-over{font-size:2.5rem;color:#ff2070;text-shadow:0 0 10px #ff2070;}
+
+        .instruction {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            max-width: 600px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .instruction p {
+            margin: 5px 0;
+        }
+
+        .boss-info {
+            font-size: 1.3rem;
+            margin: 10px 0;
+            color: #ff8a00;
+            text-shadow: 0 0 5px rgba(255,138,0,0.5);
+        }
+
+        .health-text {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .boss {
+            width: 150px;
+            height: 150px;
+            background: #8B4513;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .boss {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        .boss img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .boss:hover {
+            transform: scale(1.05);
+        }
+
+        .boss:active {
+            transform: scale(0.95);
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 900px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow:hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #00ff00, #ffff00);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .birthday-hero {
+            max-width: 90%;
+            height: auto;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 5px solid gold;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .birthday-message {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            text-align: center;
+            max-width: 800px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .birthday-message {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Style untuk musik control */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .music-control:hover {
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* Canvas untuk gambar berterbangan di halaman ulang tahun */
+        #floating-images-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Loading screen */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d);
+            z-index: 9999;
+        }
+
+        .loader {
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid #ff8a00;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Fallback untuk gambar yang tidak dimuat */
+        .birthday-fallback {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, #ff8a00, #ff2070);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 5px solid gold;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loadingScreen">
+        <div class="loader"></div>
+        <p>Memuat Game...</p>
+    </div>
+
+    <div class="container">
+        <!-- ————————————————————————————————————— MENU UTAMA ————————————————————————————————————— -->
+        <div id="menuScreen" class="screen">
+            <h1>Game Ulang Tahun Rachel</h1>
+            <p>Potong gambar teman-teman dan kalahkan BOSS!</p>
+            <div class="instruction">
+                <p>✂️ Gerakkan mouse untuk memotong gambar teman</p>
+                <p>👥 Potong gambar untuk mendapatkan poin</p>
+                <p>💥 Hindari memotong bom</p>
+                <p>👹 Klik bos untuk mengurangi HP-nya</p>
+                <p>🎯 Butuh 20 gambar untuk membuka boss battle!</p>
+            </div>
+            
+            <button id="startButton">Mulai Game</button>
+        </div>
+
+        <!-- ————————————————————————————————————— GAME SCREEN ————————————————————————————————————— -->
+        <div id="gameScreen" class="screen">
+            <h2>Potong Gambar Teman!</h2>
+
+            <div class="game-info">
+                <div>Skor: <span id="score">0</span></div>
+                <div>Nyawa: <span id="lives">3</span></div>
+                <div>Gambar Dipotong: <span id="fruitsCut">0</span>/20</div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+
+            <div id="bossHealthContainer" class="boss-health" style="display:none;">
+                <div class="health-text">HP Bos: <span id="bossHealthText">100</span></div>
+                <div id="bossHealthBar" class="boss-health-bar"></div>
+            </div>
+
+            <canvas id="gameCanvas" width="900" height="600"></canvas>
+            <button id="pauseButton">Jeda</button>
+        </div>
+
+        <!-- ————————————————————————————————————— BOSS SCREEN ————————————————————————————————————— -->
+        <div id="bossScreen" class="screen">
+            <h2>BOSS BATTLE!</h2>
+            <p class="boss-info">Klik bos untuk mengurangi HP-nya!</p>
+
+            <div class="game-info">
+                <div>Skor: <span id="bossScore">0</span></div>
+                <div>Nyawa: <span id="bossLives">3</span></div>
+            </div>
+
+            <div class="boss-health">
+                <div class="health-text">HP Bos: <span id="bossBattleHealthText">100</span></div>
+                <div id="bossBattleHealthBar" class="boss-health-bar"></div>
+            </div>
+
+            <div class="boss" id="bossElement">
+                <img src="boss.jpg" alt="Boss" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'font-size: 80px;\'>👹</div>';">
+            </div>
+            <p>Klik bos sebanyak 20 kali untuk mengalahkannya!</p>
+            
+            <button id="backToGameButton">Kembali ke Game</button>
+        </div>
+
+        <!-- ————————————————————————————————————— BIRTHDAY ————————————————————————————————————— -->
+        <div id="birthdayScreen" class="screen">
+            <h1>Selamat Ulang Tahun Rachel!</h1>
+            
+            <!-- Pesan Ulang Tahun -->
+            <div class="birthday-message">
+                Selamat Ulang Tahun Rachel! Semoga Panjang Umur, Sehat Selalu, Dan Dilancarkan Rezekinya
+            </div>
+            
+            <!-- Gambar MAINHERO.jpg sebagai Hero -->
+            <img src="MAINHERO.jpg" alt="Rachel - Birthday Hero" class="birthday-hero" 
+                 onerror="this.style.display='none'; document.getElementById('birthdayFallback').style.display='flex';">
+            
+            <!-- Fallback jika gambar tidak dimuat -->
+            <div id="birthdayFallback" class="birthday-fallback" style="display: none;">
+                🎉 HAPPY BIRTHDAY RACHEL! 🎂
+            </div>
+            
+            <button id="playAgainButton">Main Lagi</button>
+        </div>
+
+        <!-- ————————————————————————————————————— GAME OVER ————————————————————————————————————— -->
+        <div id="gameOverScreen" class="screen">
+            <h1 class="game-over">GAME OVER</h1>
+            <p>Skor Akhir: <span id="finalScore">0</span></p>
+            <button id="restartButton">Main Lagi</button>
+        </div>
+    </div>
+
+    <!-- Tombol kontrol musik -->
+    <div class="music-control" id="musicToggle">🎵</div>
+
+    <!-- Canvas untuk efek confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Canvas untuk gambar berterbangan di halaman ulang tahun -->
+    <canvas id="floating-images-canvas"></canvas>
+
+    <!-- Audio Element untuk Sound Effects -->
+    <audio id="sliceSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-sword-cutting-flesh-2781.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="bombSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-explosion-in-battle-2807.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="bossHitSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-boxing-punch-2051.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="bossDefeatSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-video-game-win-2016.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Audio Element untuk Musik Ulang Tahun -->
+    <audio id="birthdayMusic" loop preload="auto">
+        <source src="happy-birthday.mp3" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <script>
+        // Kode JavaScript dengan sound effects, confetti, musik, dan gambar berterbangan
+        let canvas, ctx;
+        let gameActive = false, bossActive = false;
+        let isPaused = false;
+
+        let score = 0, lives = 3, fruitsCut = 0;
+        let fruits = [], bombs = [], particles = [], trail = [];
+        let lastSpawn = 0, spawnRate = 1000;
+        let maxFruitsOnScreen = 4;
+
+        let mouseX = 0, mouseY = 0, isMouseDown = false;
+
+        let bossHealth = 100;
+
+        // Array untuk menyimpan gambar teman
+        let friendImages = [];
+        const bombImage = '💣';
+
+        // Nama file gambar teman - ganti dengan nama file gambar teman Rachel
+        const imageFiles = [
+            'teman1.jpg',
+            'teman2.jpg', 
+            'teman3.jpg',
+            'teman4.jpg',
+            'teman5.jpg',
+            'teman6.jpg'
+        ];
+
+        // Elemen audio
+        const birthdayMusic = document.getElementById('birthdayMusic');
+        const sliceSound = document.getElementById('sliceSound');
+        const bombSound = document.getElementById('bombSound');
+        const bossHitSound = document.getElementById('bossHitSound');
+        const bossDefeatSound = document.getElementById('bossDefeatSound');
+        const musicToggle = document.getElementById('musicToggle');
+        const loadingScreen = document.getElementById('loadingScreen');
+
+        let musicPlayed = false;
+        let musicEnabled = true;
+        let bossBattleStarted = false; // Tambahan untuk mencegah rekursi
+
+        // Variabel untuk efek confetti
+        let confettiCanvas, confettiCtx;
+        let confettiParticles = [];
+        let confettiActive = false;
+
+        // Variabel untuk gambar berterbangan di halaman ulang tahun
+        let floatingCanvas, floatingCtx;
+        let floatingImages = [];
+        let floatingActive = false;
+
+        /* ——————————————————————— INISIALISASI ——————————————————————— */
+        window.onload = init;
+
+        function init(){
+            console.log("Game diinisialisasi");
+
+            // Sembunyikan loading screen setelah 2 detik
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                document.getElementById('menuScreen').classList.add('active');
+            }, 2000);
+
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+
+            // Setup confetti canvas
+            confettiCanvas = document.getElementById('confetti-canvas');
+            confettiCtx = confettiCanvas.getContext('2d');
+            resizeConfettiCanvas();
+
+            // Setup floating images canvas
+            floatingCanvas = document.getElementById('floating-images-canvas');
+            floatingCtx = floatingCanvas.getContext('2d');
+            resizeFloatingCanvas();
+
+            /* Mouse untuk game */
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mousedown', () => { isMouseDown = true; });
+            canvas.addEventListener('mouseup', () => { isMouseDown = false; trail = []; });
+
+            /* Klik untuk bos */
+            document.getElementById('bossElement').addEventListener('click', hitBoss);
+
+            /* Tombol UI */
+            document.getElementById('startButton').onclick = startGame;
+            document.getElementById('pauseButton').onclick = togglePause;
+            document.getElementById('backToGameButton').onclick = () => {
+                bossActive = false;
+                bossBattleStarted = false; // Reset status boss battle
+                showScreen('gameScreen');
+            };
+            document.getElementById('playAgainButton').onclick = () => {
+                location.reload();
+            };
+            document.getElementById('restartButton').onclick = () => {
+                location.reload();
+            };
+
+            // Tombol kontrol musik
+            musicToggle.addEventListener('click', toggleMusic);
+
+            // Atur volume musik
+            setAudioVolumes();
+
+            // Load gambar teman
+            loadFriendImages();
+
+            // Setup event listener untuk resize window
+            window.addEventListener('resize', resizeConfettiCanvas);
+            window.addEventListener('resize', resizeFloatingCanvas);
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ——————————————————————— RESIZE CANVAS FUNCTIONS ——————————————————————— */
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function resizeFloatingCanvas() {
+            floatingCanvas.width = window.innerWidth;
+            floatingCanvas.height = window.innerHeight;
+        }
+
+        /* ——————————————————————— SET AUDIO VOLUMES ——————————————————————— */
+        function setAudioVolumes() {
+            if (musicEnabled) {
+                birthdayMusic.volume = 0.5;
+                sliceSound.volume = 0.7;
+                bombSound.volume = 0.7;
+                bossHitSound.volume = 0.7;
+                bossDefeatSound.volume = 0.7;
+                musicToggle.textContent = '🎵';
+            } else {
+                birthdayMusic.volume = 0;
+                sliceSound.volume = 0;
+                bombSound.volume = 0;
+                bossHitSound.volume = 0;
+                bossDefeatSound.volume = 0;
+                musicToggle.textContent = '🔇';
+            }
+        }
+
+        /* ——————————————————————— TOGGLE MUSIC ——————————————————————— */
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            setAudioVolumes();
+        }
+
+        /* ——————————————————————— MUSIC CONTROLS ——————————————————————— */
+        function playBirthdayMusic() {
+            if (!musicEnabled) return;
+            
+            birthdayMusic.play().then(() => {
+                console.log("Musik ulang tahun diputar");
+            }).catch(error => {
+                console.log("Autoplay diblokir:", error);
+                // Tampilkan instruksi untuk pengguna
+                const playButton = document.getElementById('playAgainButton');
+                const originalText = playButton.textContent;
+                playButton.textContent = 'Klik untuk Main Lagi & Putar Musik';
+                
+                // Kembalikan teks setelah 3 detik
+                setTimeout(() => {
+                    playButton.textContent = originalText;
+                }, 3000);
+            });
+        }
+
+        /* ——————————————————————— LOAD FRIEND IMAGES ——————————————————————— */
+        function loadFriendImages() {
+            let loadedCount = 0;
+            const totalImages = imageFiles.length;
+            
+            // Jika tidak ada gambar, gunakan emoji sebagai fallback
+            if (totalImages === 0) {
+                for (let i = 0; i < 6; i++) {
+                    friendImages.push({
+                        name: `Teman ${i+1}`,
+                        src: null,
+                        emoji: ['😊', '😄', '😁', '😂', '🤩', '🥳'][i]
+                    });
+                }
+                return;
+            }
+            
+            imageFiles.forEach(filename => {
+                const img = new Image();
+                img.onload = function() {
+                    loadedCount++;
+                    friendImages.push({
+                        name: filename.split('.')[0],
+                        src: img,
+                        width: img.width,
+                        height: img.height
+                    });
+                    
+                    if (loadedCount === totalImages) {
+                        console.log("Semua gambar berhasil dimuat");
+                    }
+                };
+                
+                img.onerror = function() {
+                    console.error("Gagal memuat gambar: " + filename);
+                    // Fallback ke emoji
+                    loadedCount++;
+                    friendImages.push({
+                        name: filename.split('.')[0],
+                        src: null,
+                        emoji: ['😊', '😄', '😁', '😂', '🤩', '🥳'][loadedCount-1]
+                    });
+                    
+                    if (loadedCount === totalImages) {
+                        console.log("Beberapa gambar gagal dimuat, menggunakan fallback");
+                    }
+                };
+                
+                // Coba load dari folder Asset/BUAH
+                // Tambahkan timestamp untuk menghindari cache
+                img.src = filename + '?t=' + new Date().getTime();
+
+            });
+        }
+
+        /* ——————————————————————— SCREEN SYSTEM ——————————————————————— */
+        function showScreen(id){
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            // PERBAIKAN: Cegah rekursi dengan mengecek apakah boss battle sudah dimulai
+            if(id === 'bossScreen' && !bossBattleStarted){
+                startBossBattle();
+            }
+            
+            // Jika masuk ke layar ulang tahun, reset state game dan putar musik & confetti
+            if(id === 'birthdayScreen'){
+                resetGameState();
+                
+                // Putar musik ulang tahun (hanya sekali)
+                if (!musicPlayed) {
+                    playBirthdayMusic();
+                    musicPlayed = true;
+                }
+                
+                // Mulai efek confetti
+                startConfetti();
+                
+                // Mulai gambar berterbangan
+                startFloatingImages();
+            } else {
+                // Jika keluar dari layar ulang tahun, hentikan confetti dan gambar berterbangan
+                if(id !== 'birthdayScreen') {
+                    stopConfetti();
+                    stopFloatingImages();
+                    // Hentikan musik jika bukan di layar ulang tahun
+                    if (id !== 'birthdayScreen') {
+                        birthdayMusic.pause();
+                        birthdayMusic.currentTime = 0;
+                    }
+                }
+            }
+        }
+
+        /* ——————————————————————— GAME START ——————————————————————— */
+        function startGame(){
+            showScreen('gameScreen');
+            gameActive = true; 
+            bossActive = false;
+            isPaused = false;
+            bossBattleStarted = false; // Reset status boss battle
+
+            score = 0; 
+            lives = 3; 
+            fruitsCut = 0;
+            fruits = []; 
+            bombs = []; 
+            particles = [];
+
+            updateUI();
+
+            // Spawn buah dan bom pertama
+            for (let i = 0; i < 2; i++) {
+                spawnFruit();
+            }
+            spawnBomb();
+            lastSpawn = performance.now();
+        }
+
+        /* ——————————————————————— RESET GAME STATE ——————————————————————— */
+        function resetGameState() {
+            gameActive = false;
+            bossActive = false;
+            isPaused = false;
+            bossBattleStarted = false;
+        }
+
+        /* ——————————————————————— PAUSE ——————————————————————— */
+        function togglePause(){
+            isPaused = !isPaused;
+            document.getElementById('pauseButton').textContent = isPaused ? 'Lanjut' : 'Jeda';
+            
+            // Jeda atau lanjutkan musik jika sedang diputar
+            if (isPaused) {
+                birthdayMusic.pause();
+            } else if (musicPlayed && musicEnabled) {
+                birthdayMusic.play();
+            }
+        }
+
+        /* ——————————————————————— GAME LOOP ——————————————————————— */
+        function gameLoop(ts){
+            if (!isPaused) {
+                if(gameActive){
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // Spawn buah dan bom dengan interval
+                    if(ts - lastSpawn > spawnRate && fruits.length < maxFruitsOnScreen){
+                        // Spawn 1-2 buah sekaligus
+                        const fruitsToSpawn = Math.min(2, maxFruitsOnScreen - fruits.length);
+                        for (let i = 0; i < fruitsToSpawn; i++) {
+                            spawnFruit();
+                        }
+                        
+                        // Spawn bom dengan probabilitas 20%
+                        if (Math.random() < 0.2) {
+                            spawnBomb();
+                        }
+                        
+                        lastSpawn = ts;
+                    }
+
+                    updateFruits();
+                    updateBombs();
+                    updateParticles();
+                    drawTrail();
+                }
+            }
+
+            // Update confetti jika aktif
+            if (confettiActive) {
+                updateConfetti();
+            }
+            
+            // Update gambar berterbangan jika aktif
+            if (floatingActive) {
+                updateFloatingImages();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ——————————————————————— BUAH ——————————————————————— */
+        function spawnFruit(){
+            if (friendImages.length === 0) return;
+            
+            const side = Math.floor(Math.random() * 4);
+            let x, y, vx, vy;
+
+            // Kecepatan buah
+            if(side === 0){ 
+                x = Math.random() * canvas.width; 
+                y = -60; 
+                vx = (Math.random() - 0.5) * 3; 
+                vy = Math.random() * 2 + 1; 
+            }
+            else if(side === 1){ 
+                x = canvas.width + 60; 
+                y = Math.random() * canvas.height; 
+                vx = - (Math.random() * 2 + 1); 
+                vy = (Math.random() - 0.5) * 3; 
+            }
+            else if(side === 2){ 
+                x = Math.random() * canvas.width; 
+                y = canvas.height + 60; 
+                vx = (Math.random() - 0.5) * 3; 
+                vy = - (Math.random() * 2 + 1); 
+            }
+            else{ 
+                x = -60; 
+                y = Math.random() * canvas.height; 
+                vx = Math.random() * 2 + 1; 
+                vy = (Math.random() - 0.5) * 3; 
+            }
+
+            const randomImage = friendImages[Math.floor(Math.random() * friendImages.length)];
+            const radius = 40;
+            
+            fruits.push({
+                x, y, radius,
+                vx, vy,
+                image: randomImage,
+                rot: 0, 
+                rotSpeed: (Math.random() - 0.5) * 0.1
+            });
+        }
+
+        function updateFruits(){
+            for(let i = fruits.length - 1; i >= 0; i--){
+                let f = fruits[i];
+                f.x += f.vx; 
+                f.y += f.vy; 
+                f.rot += f.rotSpeed;
+
+                if(f.x < -100 || f.x > canvas.width + 100 || f.y < -100 || f.y > canvas.height + 100){
+                    fruits.splice(i, 1); 
+                    continue;
+                }
+
+                /* Gambar buah */
+                ctx.save(); 
+                ctx.translate(f.x, f.y); 
+                ctx.rotate(f.rot);
+                
+                if (f.image.src) {
+                    // Gambar gambar teman dengan ukuran yang sesuai
+                    const size = f.radius * 2;
+                    ctx.drawImage(f.image.src, -size/2, -size/2, size, size);
+                } else {
+                    // Fallback jika gambar belum dimuat - gunakan emoji
+                    ctx.font = '30px Arial'; 
+                    ctx.textAlign = 'center'; 
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'white';
+                    ctx.fillText(f.image.emoji || '😊', 0, 0);
+                    
+                    // Gambar lingkaran sebagai placeholder
+                    ctx.beginPath();
+                    ctx.arc(0, 0, f.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#ff8a00';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+
+                /* Slice detection */
+                if(isMouseDown){
+                    const dx = f.x - mouseX, dy = f.y - mouseY;
+                    if(Math.sqrt(dx * dx + dy * dy) < f.radius){
+                        fruits.splice(i, 1);
+                        score += 10; 
+                        fruitsCut++;
+                        updateUI();
+                        sliceEffect(f.x, f.y, '#ffee44');
+                        
+                        // Putar sound effect potong
+                        if (musicEnabled) {
+                            sliceSound.currentTime = 0;
+                            sliceSound.play();
+                        }
+
+                        /* Buka boss saat 20 gambar dipotong */
+                        if(fruitsCut >= 20 && !bossActive && !bossBattleStarted){
+                            startBossBattle();
+                        }
+                    }
+                }
+            }
+        }
+
+        /* ——————————————————————— BOMB ——————————————————————— */
+        function spawnBomb(){
+            const x = Math.random() * canvas.width;
+            bombs.push({
+                x, y: -60, radius: 30,
+                vx: (Math.random() - 0.5) * 2,
+                vy: Math.random() * 2 + 1,
+                emoji: bombImage
+            });
+        }
+
+        function updateBombs(){
+            for(let i = bombs.length - 1; i >= 0; i--){
+                let b = bombs[i];
+                b.x += b.vx; 
+                b.y += b.vy;
+
+                // Gambar bom
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                
+                // Lingkaran merah untuk bom
+                ctx.beginPath();
+                ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.7)';
+                ctx.fill();
+                
+                // Emoji bom
+                ctx.font = '30px Arial'; 
+                ctx.textAlign = 'center'; 
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.emoji, 0, 0);
+                
+                ctx.restore();
+
+                if(isMouseDown){
+                    const dx = b.x - mouseX, dy = b.y - mouseY;
+                    if(Math.sqrt(dx * dx + dy * dy) < b.radius){
+                        bombs.splice(i, 1);
+                        lives--; 
+                        updateUI();
+                        sliceEffect(b.x, b.y, '#ff0000');
+                        
+                        // Putar sound effect bom
+                        if (musicEnabled) {
+                            bombSound.currentTime = 0;
+                            bombSound.play();
+                        }
+                        
+                        if(lives <= 0) gameOver();
+                    }
+                }
+                
+                // Hapus bom jika keluar layar
+                if(b.y > canvas.height + 100) {
+                    bombs.splice(i, 1);
+                }
+            }
+        }
+
+        /* ——————————————————————— PARTICLE EFFECT ——————————————————————— */
+        function sliceEffect(x, y, color){
+            for(let i = 0; i < 15; i++){
+                particles.push({
+                    x, y, r: 2 + Math.random() * 4,
+                    vx: (Math.random() * 8 - 4),
+                    vy: (Math.random() * 8 - 4),
+                    a: 1, decay: 0.03, color
+                });
+            }
+        }
+
+        function updateParticles(){
+            for(let i = particles.length - 1; i >= 0; i--){
+                let p = particles[i];
+                p.x += p.vx; 
+                p.y += p.vy;
+                p.a -= p.decay;
+
+                if(p.a <= 0){
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.globalAlpha = p.a;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        /* ——————————————————————— TRAIL ——————————————————————— */
+        function handleMouseMove(e){
+            const r = canvas.getBoundingClientRect();
+            mouseX = e.clientX - r.left; 
+            mouseY = e.clientY - r.top;
+
+            if(isMouseDown){
+                trail.push({x: mouseX, y: mouseY});
+                if(trail.length > 8) trail.shift();
+            }
+        }
+
+        function drawTrail(){
+            if(!isMouseDown || trail.length < 2) return;
+            
+            ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(trail[0].x, trail[0].y);
+            
+            for(let i = 1; i < trail.length; i++){
+                ctx.lineTo(trail[i].x, trail[i].y);
+            }
+            
+            ctx.stroke();
+        }
+
+        /* ——————————————————————— BOSS BATTLE ——————————————————————— */
+        function startBossBattle(){
+            console.log("Memulai boss battle");
+            bossActive = true;
+            bossBattleStarted = true; // Tandai bahwa boss battle sudah dimulai
+            
+            // PERBAIKAN: Pindahkan showScreen ke sini untuk menghindari rekursi
+            showScreen('bossScreen');
+
+            bossHealth = 100;
+            updateUI();
+        }
+
+        function hitBoss(){
+            if (!bossActive) return;
+            
+            // Kurangi HP bos
+            bossHealth -= 5;
+            
+            // Putar sound effect pukulan bos
+            if (musicEnabled) {
+                bossHitSound.currentTime = 0;
+                bossHitSound.play();
+            }
+            
+            // Efek visual pada bos
+            const bossElement = document.getElementById('bossElement');
+            bossElement.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                bossElement.style.transform = 'scale(1)';
+            }, 100);
+            
+            // Update UI
+            updateUI();
+            
+            // Cek jika bos dikalahkan
+            if(bossHealth <= 0){
+                defeatBoss();
+            }
+        }
+
+        /* ——————————————————————— DEFEAT BOSS ——————————————————————— */
+        function defeatBoss(){
+            // Putar sound effect kemenangan
+            if (musicEnabled) {
+                bossDefeatSound.currentTime = 0;
+                bossDefeatSound.play();
+            }
+            
+            bossActive = false;
+            bossBattleStarted = false; // Reset status boss battle
+            showScreen('birthdayScreen');
+        }
+
+        /* ——————————————————————— GAME OVER ——————————————————————— */
+        function gameOver(){
+            gameActive = false; 
+            bossActive = false;
+            bossBattleStarted = false; // Reset status boss battle
+            document.getElementById('finalScore').textContent = score;
+            showScreen('gameOverScreen');
+        }
+
+        /* ——————————————————————— CONFETTI EFFECT ——————————————————————— */
+        function startConfetti() {
+            confettiActive = true;
+            confettiParticles = [];
+            
+            // Buat banyak partikel confetti
+            for (let i = 0; i < 400; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    size: Math.random() * 12 + 5,
+                    speed: Math.random() * 3 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 10,
+                    shape: Math.random() > 0.5 ? 'circle' : 'rectangle',
+                    sway: Math.random() * 2 - 1
+                });
+            }
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            confettiParticles = [];
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        function updateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            
+            for (let i = 0; i < confettiParticles.length; i++) {
+                const p = confettiParticles[i];
+                
+                // Update posisi
+                p.y += p.speed;
+                p.x += p.sway;
+                p.rotation += p.rotationSpeed;
+                
+                // Jika partikel jatuh keluar layar, reset ke atas
+                if (p.y > confettiCanvas.height) {
+                    p.y = -p.size;
+                    p.x = Math.random() * confettiCanvas.width;
+                }
+                
+                // Jika partikel keluar dari sisi, balikkan arah sway
+                if (p.x < 0 || p.x > confettiCanvas.width) {
+                    p.sway *= -1;
+                }
+                
+                // Gambar partikel
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rotation * Math.PI / 180);
+                confettiCtx.fillStyle = p.color;
+                
+                if (p.shape === 'circle') {
+                    confettiCtx.beginPath();
+                    confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    confettiCtx.fill();
+                } else {
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                }
+                
+                confettiCtx.restore();
+            }
+        }
+
+        /* ——————————————————————— FLOATING IMAGES EFFECT ——————————————————————— */
+        function startFloatingImages() {
+            floatingActive = true;
+            floatingImages = [];
+            
+            // Buat gambar berterbangan
+            for (let i = 0; i < 15; i++) {
+                const randomImage = friendImages[Math.floor(Math.random() * friendImages.length)];
+                floatingImages.push({
+                    x: Math.random() * floatingCanvas.width,
+                    y: Math.random() * floatingCanvas.height,
+                    size: Math.random() * 80 + 40,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 0.02,
+                    image: randomImage,
+                    alpha: Math.random() * 0.5 + 0.3
+                });
+            }
+        }
+
+        function stopFloatingImages() {
+            floatingActive = false;
+            floatingImages = [];
+            floatingCtx.clearRect(0, 0, floatingCanvas.width, floatingCanvas.height);
+        }
+
+        function updateFloatingImages() {
+            floatingCtx.clearRect(0, 0, floatingCanvas.width, floatingCanvas.height);
+            
+            for (let i = 0; i < floatingImages.length; i++) {
+                const img = floatingImages[i];
+                
+                // Update posisi
+                img.x += img.vx;
+                img.y += img.vy;
+                img.rot += img.rotSpeed;
+                
+                // Jika gambar keluar dari layar, muncul dari sisi sebaliknya
+                if (img.x < -img.size) img.x = floatingCanvas.width;
+                if (img.x > floatingCanvas.width) img.x = -img.size;
+                if (img.y < -img.size) img.y = floatingCanvas.height;
+                if (img.y > floatingCanvas.height) img.y = -img.size;
+                
+                // Gambar gambar
+                floatingCtx.save();
+                floatingCtx.globalAlpha = img.alpha;
+                floatingCtx.translate(img.x, img.y);
+                floatingCtx.rotate(img.rot);
+                
+                if (img.image.src) {
+                    floatingCtx.drawImage(img.image.src, -img.size/2, -img.size/2, img.size, img.size);
+                } else {
+                    // Fallback jika gambar belum dimuat - gunakan emoji
+                    floatingCtx.font = '40px Arial';
+                    floatingCtx.textAlign = 'center';
+                    floatingCtx.textBaseline = 'middle';
+                    floatingCtx.fillStyle = 'white';
+                    floatingCtx.fillText(img.image.emoji || '😊', 0, 0);
+                }
+                
+                floatingCtx.restore();
+            }
+        }
+
+        /* ——————————————————————— UPDATE UI ——————————————————————— */
+        function updateUI(){
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('fruitsCut').textContent = fruitsCut;
+
+            document.getElementById('bossScore').textContent = score;
+            document.getElementById('bossLives').textContent = lives;
+
+            document.getElementById('bossHealthText').textContent = bossHealth;
+            document.getElementById('bossBattleHealthText').textContent = bossHealth;
+            
+            document.getElementById('bossHealthBar').style.width = bossHealth + '%';
+            document.getElementById('bossBattleHealthBar').style.width = bossHealth + '%';
+            
+            // Update progress bar
+            const progress = (fruitsCut / 20) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            
+            // Tampilkan health bar bos saat mendekati boss battle
+            if(fruitsCut >= 15) {
+                document.getElementById('bossHealthContainer').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
